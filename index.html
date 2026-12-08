@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noël Atelier</title>
+<meta name="claude:search" content="Noël Atelier is an interactive 3D vintage Christmas tree decorator. Choose a tree species, frosting, stand, string lights, garland and topper, hang thirteen hand-painted ornaments on the branches, then place the finished tree into a photo of your room and save a keepsake PNG. It looks like an 1890s snowy-evening oil painting with parchment panels, evergreen and cranberry accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, nostalgic, hushed — a Victorian ornament atelier at dusk.
+   IDEA: a decorator's workbench beside a painted parlour; the tree is the painting's subject.
+   PICTURE: the live 3D tree standing in a full-bleed oil-painted room.
+   COLOUR and TYPE: parchment #F7F3EA, evergreen #24382E, cranberry #8E2430, antique gold #C59B47, icy blue #A9C4D4; Cormorant Garamond + Nunito Sans.
+   LAYOUT: scrolling control sidebar left, large viewport right; stacked viewport-then-panel on phones. */
+:root{--parch:#F7F3EA;--parch2:#efe7d6;--ever:#24382E;--cran:#8E2430;--gold:#C59B47;--ice:#A9C4D4;--ink:#2a231c;--muted:#6f6355;--line:#ddd0b6;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#1b1712;color:var(--ink);font:15px/1.5 "Nunito Sans",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit}
+.app{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
+header{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:10px 18px;background:var(--ever);color:var(--parch);border-bottom:2px solid var(--gold);flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand h1{font:700 30px/1 "Cormorant Garamond",serif;margin:0;letter-spacing:.01em}
+.brand span{font:italic 500 16px "Cormorant Garamond",serif;color:#d9c79c}
+.steps{display:flex;gap:6px;background:rgba(0,0,0,.25);padding:4px;border-radius:999px}
+.steps button{border:0;background:transparent;color:#e8dfc9;padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:700;min-height:40px}
+.steps button.on{background:var(--parch);color:var(--ever)}
+aside{background:var(--parch);overflow-y:auto;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);position:sticky;top:0;z-index:2;background:var(--parch2);border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:12px 4px;cursor:pointer;color:var(--muted);font-weight:700;font-size:13px;border-bottom:3px solid transparent;min-height:46px}
+.tabs button.on{color:var(--cran);border-bottom-color:var(--cran);background:var(--parch)}
+.pane{padding:6px 18px 28px;display:none}
+.pane.on{display:block}
+h2{font:600 22px/1.15 "Cormorant Garamond",serif;color:var(--ever);margin:20px 0 4px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 10px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid var(--line);background:#fffdf8;border-radius:10px;padding:8px 10px;cursor:pointer;min-height:48px;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.opt:hover{border-color:var(--gold)}
+.opt.on{border-color:var(--cran);box-shadow:0 0 0 2px rgba(142,36,48,.15);background:#fff}
+.opt b{display:block;font-size:13.5px;font-weight:700;line-height:1.2}
+.opt small{display:block;color:var(--muted);font-size:12px;line-height:1.25}
+.sw{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.opt.wide{grid-column:1/-1}
+.bd{flex-direction:column;align-items:stretch;padding:6px}
+.bd img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:6px;display:block}
+.bd b{padding:4px 2px 0}
+.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.card{border:1.5px solid var(--line);background:#f4efe3;border-radius:10px;padding:6px 6px 8px;cursor:pointer;text-align:center;color:var(--ink)}
+.card img{width:100%;aspect-ratio:1;display:block;border-radius:6px}
+.card span{display:block;font-size:12px;font-weight:700;line-height:1.2;margin-top:4px}
+.card.on{border-color:var(--cran);box-shadow:0 0 0 2px rgba(142,36,48,.2);background:#fff}
+.slider{margin:8px 0 2px}
+.slider label{display:flex;justify-content:space-between;font-weight:700;font-size:13.5px}
+.slider label output{color:var(--cran);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--cran);height:30px}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#fffdf8;cursor:pointer;width:100%;min-height:48px;color:var(--ink)}
+.toggle i{width:42px;height:24px;border-radius:12px;background:#cbbfa6;position:relative;flex:none;transition:background .2s}
+.toggle i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle.on i{background:var(--ever)}.toggle.on i::after{left:21px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;min-height:44px}
+.primary{background:var(--cran);color:#fff}.primary:hover{background:#7a1d28}
+.ghost{background:#fffdf8;border:1.5px solid var(--line);color:var(--ever)}
+.big{width:100%;font-size:16px;padding:14px}
+.hint{font-size:13px;color:var(--muted);background:#fbf7ee;border-left:3px solid var(--gold);padding:8px 10px;border-radius:4px;margin:10px 0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.view{position:relative;overflow:hidden;background:#1b1712;touch-action:none}
+#backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 78%;transition:opacity .5s,filter .3s}
+#room{position:absolute;inset:0;width:100%;height:100%;display:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage2 #gl{cursor:grab}.stage2 #gl.drag{cursor:grabbing}
+.toolbar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;z-index:3;pointer-events:none}
+.toolbar button{pointer-events:auto;border:1px solid rgba(197,155,71,.6);background:rgba(36,56,46,.88);color:var(--parch);border-radius:999px;padding:7px 13px;font-weight:700;font-size:13px;cursor:pointer;min-height:38px;backdrop-filter:blur(4px)}
+.toolbar button:hover{background:rgba(36,56,46,1)}
+.toolbar button.on{background:var(--gold);color:var(--ever)}
+.toolbar .cur{background:rgba(142,36,48,.92)}
+.insp{position:absolute;right:14px;top:64px;width:240px;background:var(--parch);border:1.5px solid var(--gold);border-radius:12px;padding:12px 14px;z-index:4;box-shadow:0 10px 30px rgba(0,0,0,.35);display:none}
+.insp.on{display:block}
+.insp h3{font:600 19px/1.1 "Cormorant Garamond",serif;margin:0 26px 6px 0;color:var(--ever)}
+.insp .x{position:absolute;top:6px;right:6px;border:0;background:transparent;font-size:20px;cursor:pointer;width:34px;height:34px;color:var(--muted)}
+.insp .row{display:flex;gap:8px;margin-top:6px}
+.toasts{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:6;pointer-events:none;width:min(92%,460px)}
+.toast{background:rgba(36,56,46,.95);color:var(--parch);border:1px solid var(--gold);padding:9px 16px;border-radius:999px;font-weight:600;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);animation:tin .3s ease;text-align:center}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}}
+.veil{position:fixed;inset:0;background:var(--ever);color:var(--parch);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:20;transition:opacity .5s}
+.veil h1{font:700 44px/1 "Cormorant Garamond",serif;margin:0}
+.veil p{font:italic 500 19px "Cormorant Garamond",serif;color:#d9c79c;margin:0}
+.bar{width:220px;height:3px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.modal{position:fixed;inset:0;background:rgba(15,12,9,.8);display:none;align-items:center;justify-content:center;z-index:15;padding:20px}
+.modal.on{display:flex}
+.modal .box{background:var(--parch);border-radius:14px;padding:16px;max-width:min(900px,96vw);max-height:92vh;display:flex;flex-direction:column;gap:10px}
+.modal img{max-width:100%;max-height:68vh;object-fit:contain;border-radius:8px;border:1px solid var(--line)}
+.modal .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.sel-banner{position:absolute;left:50%;top:60px;transform:translateX(-50%);background:rgba(247,243,234,.95);color:var(--ever);border:1.5px solid var(--cran);border-radius:999px;padding:6px 8px 6px 14px;font-weight:700;font-size:13px;z-index:3;display:none;align-items:center;gap:8px}
+.sel-banner.on{display:flex}.sel-banner button{border:0;background:var(--cran);color:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;font-weight:700}
+@media (max-width:860px){
+ body{overflow:auto}
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 58vh auto;height:auto}
+ .view{grid-row:2}aside{grid-row:3;overflow:visible;border-right:0}
+ .brand h1{font-size:24px}.brand span{display:none}header{padding:8px 12px;gap:8px}
+ .steps button{padding:6px 10px;font-size:13px}
+ .toolbar{top:8px;left:8px;right:8px;gap:4px}.toolbar button{padding:5px 10px;font-size:12px;min-height:34px}
+ .insp{top:auto;bottom:12px;right:12px;left:12px;width:auto}
+}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+</style>
+</head>
+<body>
+<div class="veil" id="veil"><h1>Noël Atelier</h1><p id="veilMsg">Mixing the oil paints…</p><div class="bar"><i id="veilBar"></i></div></div>
+<div class="app" id="app">
+  <header>
+    <div class="brand"><h1>Noël Atelier</h1><span>a vintage tree studio</span></div>
+    <nav class="steps" aria-label="Steps"><button id="step1" class="on">1. Decorate 3D Tree</button><button id="step2">2. Place in Your Room</button></nav>
+  </header>
+  <aside id="side">
+    <div id="s1">
+      <div class="tabs" role="tablist">
+        <button class="on" data-tab="t1">Tree &amp; Scene</button><button data-tab="t2">Lights</button><button data-tab="t3">Ornaments</button><button data-tab="t4">Top &amp; Gifts</button>
+      </div>
+      <section class="pane on" id="t1">
+        <h2>Studio backdrop</h2><p class="sub">A fixed painted room behind your tree.</p><div class="opts three" id="oBackdrop"></div>
+        <h2>Tree silhouette</h2><div class="opts" id="oSpecies"></div>
+        <h2>Foliage &amp; frost</h2><div class="opts" id="oFoliage"></div>
+        <h2>Pot &amp; stand</h2><div class="opts" id="oPot"></div>
+      </section>
+      <section class="pane" id="t2">
+        <h2>String lights</h2><div class="opts" id="oStyle"></div>
+        <h2>Light colour</h2><div class="opts three" id="oPalette"></div>
+        <h2>Illumination</h2><div class="opts" id="oMode"></div>
+        <h2>Garland &amp; ribbon</h2><p class="sub">Layers on top of the string lights.</p><div class="opts" id="oGarland"></div>
+        <div class="slider"><label for="studio">Studio lighting <output id="studioOut"></output></label><input type="range" id="studio" min="0" max="1" step="0.01" value="0.4"><div class="ticks"><span>Cozy Evening</span><span>Warm Glow</span><span>Sunlit Studio</span></div></div>
+      </section>
+      <section class="pane" id="t3">
+        <h2>Vintage ornament shop</h2><p class="sub">Pick one, then click the tree to hang it. Click a hung ornament to resize or remove it; drag it to move.</p>
+        <div class="shop" id="shop"></div>
+      </section>
+      <section class="pane" id="t4">
+        <h2>Tree topper</h2><div class="opts" id="oTopper"></div>
+        <h2>Under the tree</h2><button class="toggle on" id="giftsT"><span><b>Wrapped vintage gifts</b><br><small>A cluster of parcels around the base</small></span><i></i></button>
+      </section>
+    </div>
+    <div id="s2" class="pane">
+      <h2>Your room</h2><p class="sub">Upload a photo, or try a painted sample room.</p>
+      <input type="file" id="file" accept="image/*" hidden>
+      <button class="btn primary big" id="upload">Upload Your Room Photo</button>
+      <div class="opts" id="oRoom" style="margin-top:10px"></div>
+      <p class="hint">Drag the tree over the photo to stand its base on your floor.</p>
+      <div class="slider"><label for="rH">Tree height <output id="rHo"></output></label><input type="range" id="rH" min="0.15" max="1.2" step="0.01" value="0.62"></div>
+      <div class="slider"><label for="rRot">Rotation angle <output id="rRoto"></output></label><input type="range" id="rRot" min="-180" max="180" step="1" value="0"></div>
+      <div class="slider"><label for="rSh">Floor contact shadow <output id="rSho"></output></label><input type="range" id="rSh" min="0" max="1" step="0.01" value="0.6"></div>
+      <div class="slider"><label for="rDim">Evening dim &amp; warm glow <output id="rDimo"></output></label><input type="range" id="rDim" min="0" max="1" step="0.01" value="0.35"></div>
+      <button class="btn primary big" id="save" style="margin-top:14px">Save Keepsake Photo (PNG)</button>
+      <button class="btn ghost big" id="back" style="margin-top:8px">Back to decorating</button>
+    </div>
+  </aside>
+  <main class="view" id="view">
+    <img id="backdrop" alt="">
+    <canvas id="room"></canvas>
+    <canvas id="gl"></canvas>
+    <div class="toolbar" id="toolbar">
+      <button class="cur" id="bCurated">Curated Look</button><button id="bUndo">Undo</button><button id="bClear">Clear</button><button id="bSpin">Auto-Spin</button><button id="bReset">Reset View</button>
+    </div>
+    <div class="sel-banner" id="selBanner"><span id="selName"></span><button id="selCancel">Done</button></div>
+    <div class="insp" id="insp" role="dialog" aria-label="Selected ornament">
+      <button class="x" id="inspX" aria-label="Close">×</button>
+      <h3 id="inspName">Ornament</h3>
+      <div class="slider"><label for="inspScale">Size <output id="inspOut"></output></label><input type="range" id="inspScale" min="0.5" max="2.2" step="0.01" value="1"></div>
+      <div class="row"><button class="btn ghost" id="inspRemove" style="flex:1">Remove ornament</button></div>
+    </div>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+  </main>
+</div>
+<div class="modal" id="modal"><div class="box"><h2 style="margin:0">Your keepsake</h2><img id="modalImg" alt="Keepsake photo of the decorated tree in your room"><p class="sub" id="modalNote">If the download didn't start, right-click or long-press the picture to save it.</p><div class="row"><button class="btn ghost" id="modalClose">Close</button><button class="btn primary" id="modalSave">Download PNG</button></div></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
